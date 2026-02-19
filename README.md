@@ -38,9 +38,16 @@ built for a small business to manage leads, follow-ups, and deals.
 
 4. Open your browser at `http://127.0.0.1:5000`
 
-## Screenshots
-*(Add screenshots here)*
-
 ## Notes
 - The SQLite database file is excluded from this repository (contains client data).
 - On first run, the database is automatically created via SQLAlchemy's `db.create_all()`.
+
+## Preview
+<img width="1919" height="1089" alt="image" src="https://github.com/user-attachments/assets/eef40cd1-3119-430a-8e0a-059bed9c41b6" />
+<img width="1919" height="1090" alt="image" src="https://github.com/user-attachments/assets/4366a404-d3ea-4253-b009-5e0d44bebe98" />
+<img width="1910" height="1011" alt="image" src="https://github.com/user-attachments/assets/10833508-e7a0-4b01-bb6e-66af5cf2b039" />
+<img width="1909" height="1040" alt="image" src="https://github.com/user-attachments/assets/df473dff-449b-416c-91a7-24b3106f1c69" />
+<img width="1918" height="916" alt="image" src="https://github.com/user-attachments/assets/a150bcec-7545-42b1-b7d7-fcd82495730c" />
+<img width="1863" height="1035" alt="image" src="https://github.com/user-attachments/assets/5745120e-636f-4864-a6e4-b2fac0948285" />
+<img width="1865" height="1038" alt="image" src="https://github.com/user-attachments/assets/2f391081-b166-48fc-9ae6-55eefe0e3bbb" />
+
