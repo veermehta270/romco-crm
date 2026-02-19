@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Customer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        /* Navigation Bar */
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 0;
+            margin-bottom: 30px;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            padding: 20px 0;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            padding: 20px 20px;
+            display: block;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .nav-links a.active {
+            background-color: #007bff;
+            color: white;
+        }
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px 20px;
+        }
+        .page-header {
+            background-color: #fff;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .page-header h2 {
+            color: #333;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        /* Form Layout */
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+        .main-form {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .side-panel {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .side-panel h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007bff;
+        }
+        /* Form Groups */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: Arial, sans-serif;
+        }
+        /* Hidden fields */
+        .hidden-field {
+            display: none;
+        }
+        /* Disabled fields */
+        input:disabled, select:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        /* Submit Button */
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                position: relative;
+                top: 0;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                gap: 0;
+            }
+           
+            .nav-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function toggleStateDropdown() {
+            let country = document.getElementById("country").value;
+            let stateDiv = document.getElementById("stateDiv");
+            if (country === "Bharat") {
+                stateDiv.style.display = "block";
+            } else {
+                stateDiv.style.display = "none";
+            }
+        }
+
+        function togglePhaseFields() {
+            let phase = document.querySelector('select[name="phase"]').value;
+            let followupDiv = document.getElementById("followupDiv");
+            let productPurchaseDiv = document.getElementById("productPurchaseDiv");
+            let numCallsDiv = document.getElementById("numCallsDiv");
+
+            // Hide followup for "Deleted" or "Deal Done"
+            if (phase === "Deleted" || phase === "Deal Done") {
+                followupDiv.style.display = "none";
+            } else {
+                followupDiv.style.display = "block";
+            }
+
+            // Show product purchase field only for "Deal Done"
+            if (phase === "Deal Done") {
+                productPurchaseDiv.style.display = "block";
+            } else {
+                productPurchaseDiv.style.display = "none";
+            }
+
+            // Disable num_calls for "Deleted" or "Deal Done"
+            let numCallsSelect = document.querySelector('select[name="num_calls"]');
+            if (phase === "Deleted" || phase === "Deal Done") {
+                numCallsSelect.disabled = true;
+                numCallsSelect.value = "0";
+            } else {
+                numCallsSelect.disabled = false;
+            }
+        }
+
+        // Auto-set created_at to today if empty
+        function setDefaultCreatedAt() {
+            let createdAtInput = document.querySelector('input[name="created_at"]');
+            if (!createdAtInput.value) {
+                let today = new Date().toISOString().split('T')[0];
+                createdAtInput.value = today;
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">Romco CRM</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/add_customer" class="active">Add Customer</a></li>
+                <li><a href="/search_customer">Search Customer</a></li>
+                <li><a href="/masterlist">Master List</a></li>
+                <li><a href="/todo">TODO</a></li>
+                <li><a href="/analytics">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="page-header">
+            <h2>➕ Add New Customer</h2>
+            {% if success %}
+            <div class="success-message">
+                <h3>✅ Success!</h3>
+                <p>Customer has been added successfully.</p>
+            </div>
+            {% endif %}
+        </div>
+        <form method="POST">
+            <div class="form-container">
+                <!-- Main Form Section -->
+                <div class="main-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Name *</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" name="phone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select name="country" id="country" onchange="toggleStateDropdown()">
+                                <option value="Bharat" selected>Bharat (India)</option>
+                                <option value="Afghanistan">Afghanistan</option>
+                                <option value="Albania">Albania</option>
+                                <option value="Algeria">Algeria</option>
+                                <option value="Andorra">Andorra</option>
+                                <option value="Angola">Angola</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="Armenia">Armenia</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Austria">Austria</option>
+                                <option value="Azerbaijan">Azerbaijan</option>
+                                <option value="Bangladesh">Bangladesh</option>
+                                <option value="Belgium">Belgium</option>
+                                <option value="Bhutan">Bhutan</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Canada">Canada</option>
+                                <option value="China">China</option>
+                                <option value="Denmark">Denmark</option>
+                                <option value="Egypt">Egypt</option>
+                                <option value="France">France</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Indonesia">Indonesia</option>
+                                <option value="Iran">Iran</option>
+                                <option value="Iraq">Iraq</option>
+                                <option value="Ireland">Ireland</option>
+                                <option value="Israel">Israel</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Japan">Japan</option>
+                                <option value="Kenya">Kenya</option>
+                                <option value="Malaysia">Malaysia</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Nepal">Nepal</option>
+                                <option value="Netherlands">Netherlands</option>
+                                <option value="New Zealand">New Zealand</option>
+                                <option value="Nigeria">Nigeria</option>
+                                <option value="Norway">Norway</option>
+                                <option value="Pakistan">Pakistan</option>
+                                <option value="Russia">Russia</option>
+                                <option value="Saudi Arabia">Saudi Arabia</option>
+                                <option value="Singapore">Singapore</option>
+                                <option value="South Africa">South Africa</option>
+                                <option value="Sri Lanka">Sri Lanka</option>
+                                <option value="Sweden">Sweden</option>
+                                <option value="Switzerland">Switzerland</option>
+                                <option value="Thailand">Thailand</option>
+                                <option value="UAE">United Arab Emirates</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="USA">United States of America</option>
+                                <option value="Vietnam">Vietnam</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+
+
+
+                        <div class="form-group" id="stateDiv" style="display:block;">
+                            <label>State</label>
+                           <select name="state">
+                                <!-- STATES (28) -->
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                <option value="Jharkhand">Jharkhand</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Manipur">Manipur</option>
+                                <option value="Meghalaya">Meghalaya</option>
+                                <option value="Mizoram">Mizoram</option>
+                                <option value="Nagaland">Nagaland</option>
+                                <option value="Odisha">Odisha</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Sikkim">Sikkim</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Tripura">Tripura</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Uttarakhand">Uttarakhand</option>
+                                <option value="West Bengal">West Bengal</option>
+
+                                <!-- UNION TERRITORIES (8) -->
+                                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                <option value="Chandigarh">Chandigarh</option>
+                                <option value="Dadra and Nagar Haveli and Daman and Diu">
+                                    Dadra and Nagar Haveli and Daman and Diu
+                                </option>
+                                <option value="Delhi">Delhi (NCT)</option>
+                                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                <option value="Ladakh">Ladakh</option>
+                                <option value="Lakshadweep">Lakshadweep</option>
+                                <option value="Puducherry">Puducherry</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" name="address">
+                    </div>
+                    <div class="form-group">
+                        <label>Connected Through *</label>
+                        <select name="connected_through" required>
+                            <option value="" disabled selected>--Select--</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="IndiaMart">IndiaMart</option>
+                            <option value="Reference">Reference</option>
+                            <option value="Exhibition">Exhibition</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Client Response</label>
+                        <textarea name="client_response" rows="4"></textarea>
+                    </div>
+                </div>
+                <!-- Side Panel - Phase and Dates -->
+                <div class="side-panel">
+                    <h3>📌 Status & Dates</h3>
+                    <div class="form-group">
+                        <label>Phase *</label>
+                        <select name="phase" required onchange="togglePhaseFields()">
+                            <option value="" disabled selected>Select Phase</option>
+                            <option value="Phase 2">Phase 2</option>
+                            <option value="Factory Visit Followup">Factory Visit Followup</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="numCallsDiv">
+                        <label>Number of Calls</label>
+                        <select name="num_calls">
+                            <option value="0" selected>0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="followupDiv">
+                        <label>Follow Up Date</label>
+                        <input type="date" name="followup">
+                    </div>
+                    <!-- Product Purchase - Hidden by default, shown for Deal Done -->
+                    <div class="form-group hidden-field" id="productPurchaseDiv">
+                        <label>Product Purchase *</label>
+                        <input type="text" name="product_purchase" maxlength="255" placeholder="Enter product details">
+                    </div>
+                    <div class="form-group">
+                        <label>Created At *</label>
+                        <input type="date" name="created_at" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Add Customer</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script>
+        // Run once on page load to ensure correct state dropdown visibility
+        toggleStateDropdown();
+        // Initialize phase fields on load (in case pre-selected)
+        togglePhaseFields();
+        // Set default created_at on load
+        setDefaultCreatedAt();
+    </script>
+</body>
+</html>

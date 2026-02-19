@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Customer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .main-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+        .navbar {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 0;
+            margin-bottom: 30px;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            padding: 20px 0;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            padding: 20px 20px;
+            display: block;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .nav-links a.active {
+            background-color: #007bff;
+            color: white;
+        }
+        h2 {
+            margin: 0 0 20px 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 18px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 20px;
+        }
+        .main-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .sidebar {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .important-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .important-table th,
+        .important-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .important-table th {
+            background-color: #e9ecef;
+            font-weight: 600;
+            width: 40%;
+        }
+        .important-table input,
+        .important-table select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+            margin-top: 5px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23212529" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px top 50%;
+            padding-right: 30px;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input:disabled, select:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        button[type="submit"] {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #28a745;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 25px;
+            transition: background-color 0.3s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        button[type="submit"]:hover {
+            background-color: #1e7e34;
+        }
+        
+        #stateDiv label {
+            margin-top: 0;
+        }
+        
+        /* Deal Done rows in sidebar */
+        .deal-done-row {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        /* Warning message for 3 calls */
+        .warning-message {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 8px;
+            display: none;
+            font-size: 12px;
+        }
+        
+    </style>
+<script>
+function onPhaseChange(){
+    toggleFollowup();
+    toggleDealDoneFields();
+    toggleNumCalls();
+}
+function toggleDealDoneFields(){
+    const phase = document.getElementById('phase').value;
+    const dealDoneRows = document.querySelectorAll('.deal-done-row');
+    
+    if(phase === 'Deal Done'){
+        dealDoneRows.forEach(row => row.style.display = 'table-row');
+    } else {
+        dealDoneRows.forEach(row => row.style.display = 'none');
+    }
+}
+function toggleNumCalls(){
+    const phase = document.getElementById('phase').value;
+    const numCallsSelect = document.getElementById('num_calls');
+    if(phase === 'Deal Done' || phase === 'Deleted'){
+        numCallsSelect.disabled = true;
+    } else {
+        numCallsSelect.disabled = false;
+    }
+}
+function onNumCallsChange(){
+    const numCalls = parseInt(document.getElementById('num_calls').value);
+    const warningDiv = document.getElementById('callsWarning');
+    
+    if(numCalls >= 3){
+        warningDiv.style.display = 'block';
+    } else {
+        warningDiv.style.display = 'none';
+    }
+}
+function toggleStateDropdown() {
+    let country = document.getElementById("country").value;
+    let stateDiv = document.getElementById("stateDiv");
+    let stateSelect = document.getElementById("state");
+    
+    if (country === "Bharat") {
+        stateDiv.style.display = "block";
+        // Don't clear the value when showing - keep the selected state
+    } else {
+        stateDiv.style.display = "none";
+        // Clear the state value when country is not Bharat
+        stateSelect.value = "";
+    }
+}
+function toggleFollowup() {
+    let phase = document.getElementById("phase").value;
+    let followup = document.getElementById("followup_date");
+    if (phase === "Deleted" || phase === "Deal Done") {
+        followup.value = "";
+        followup.disabled = true;
+    } else {
+        followup.disabled = false;
+    }
+}
+
+// Set today's date as default for deal_done_date when shown
+function setDefaultDealDoneDate() {
+    const phase = document.getElementById('phase').value;
+    const dealDoneDateInput = document.getElementById('deal_done_date');
+    
+    if(phase === 'Deal Done' && !dealDoneDateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dealDoneDateInput.value = today;
+    }
+}
+
+// Ensure state is cleared before form submission if country is not Bharat
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const country = document.getElementById("country").value;
+        const stateSelect = document.getElementById("state");
+        
+        // If country is not Bharat, ensure state is empty before submission
+        if (country !== "Bharat") {
+            stateSelect.value = "";
+        }
+    });
+});
+
+window.onload = function(){
+    toggleStateDropdown();
+    toggleFollowup();
+    toggleDealDoneFields();
+    toggleNumCalls();
+    onNumCallsChange();
+    setDefaultDealDoneDate();
+};
+</script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">Romco CRM</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/add_customer">Add Customer</a></li>
+                <li><a href="/search_customer">Search Customer</a></li>
+                <li><a href="/masterlist">Master List</a></li>
+                <li><a href="/todo">TODO</a></li>
+                <li><a href="/analytics">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+<div class="main-container">
+    <h2>Edit Customer Details</h2>
+    <form method="POST">
+        <div class="form-grid">
+            <div class="main-form">
+                <label>Name</label>
+                <input type="text" name="name" value="{{ customer.name }}" required>
+                <label>Email</label>
+                <input type="email" name="email" value="{{ customer.email }}">
+                <label>Phone</label>
+                <input type="text" name="phone" value="{{ customer.phone }}">
+                
+                <label>Country</label>
+                <select name="country" id="country" onchange="toggleStateDropdown()">
+                    <option value="">Select Country</option>
+                    <option value="Bharat" {% if customer.country=='Bharat' %}selected{% endif %}>Bharat</option>
+                    <option value="Afghanistan" {% if customer.country=='Afghanistan' %}selected{% endif %}>Afghanistan</option>
+                    <option value="Albania" {% if customer.country=='Albania' %}selected{% endif %}>Albania</option>
+                    <option value="Algeria" {% if customer.country=='Algeria' %}selected{% endif %}>Algeria</option>
+                    <option value="Andorra" {% if customer.country=='Andorra' %}selected{% endif %}>Andorra</option>
+                    <option value="Angola" {% if customer.country=='Angola' %}selected{% endif %}>Angola</option>
+                    <option value="Antigua and Barbuda" {% if customer.country=='Antigua and Barbuda' %}selected{% endif %}>Antigua and Barbuda</option>
+                    <option value="Argentina" {% if customer.country=='Argentina' %}selected{% endif %}>Argentina</option>
+                    <option value="Armenia" {% if customer.country=='Armenia' %}selected{% endif %}>Armenia</option>
+                    <option value="Australia" {% if customer.country=='Australia' %}selected{% endif %}>Australia</option>
+                    <option value="Austria" {% if customer.country=='Austria' %}selected{% endif %}>Austria</option>
+                    <option value="Azerbaijan" {% if customer.country=='Azerbaijan' %}selected{% endif %}>Azerbaijan</option>
+                    <option value="Bahamas" {% if customer.country=='Bahamas' %}selected{% endif %}>Bahamas</option>
+                    <option value="Bahrain" {% if customer.country=='Bahrain' %}selected{% endif %}>Bahrain</option>
+                    <option value="Bangladesh" {% if customer.country=='Bangladesh' %}selected{% endif %}>Bangladesh</option>
+                    <option value="Barbados" {% if customer.country=='Barbados' %}selected{% endif %}>Barbados</option>
+                    <option value="Belarus" {% if customer.country=='Belarus' %}selected{% endif %}>Belarus</option>
+                    <option value="Belgium" {% if customer.country=='Belgium' %}selected{% endif %}>Belgium</option>
+                    <option value="Belize" {% if customer.country=='Belize' %}selected{% endif %}>Belize</option>
+                    <option value="Benin" {% if customer.country=='Benin' %}selected{% endif %}>Benin</option>
+                    <option value="Bhutan" {% if customer.country=='Bhutan' %}selected{% endif %}>Bhutan</option>
+                    <option value="Bolivia" {% if customer.country=='Bolivia' %}selected{% endif %}>Bolivia</option>
+                    <option value="Bosnia and Herzegovina" {% if customer.country=='Bosnia and Herzegovina' %}selected{% endif %}>Bosnia and Herzegovina</option>
+                    <option value="Botswana" {% if customer.country=='Botswana' %}selected{% endif %}>Botswana</option>
+                    <option value="Brazil" {% if customer.country=='Brazil' %}selected{% endif %}>Brazil</option>
+                    <option value="Brunei" {% if customer.country=='Brunei' %}selected{% endif %}>Brunei</option>
+                    <option value="Bulgaria" {% if customer.country=='Bulgaria' %}selected{% endif %}>Bulgaria</option>
+                    <option value="Burkina Faso" {% if customer.country=='Burkina Faso' %}selected{% endif %}>Burkina Faso</option>
+                    <option value="Burundi" {% if customer.country=='Burundi' %}selected{% endif %}>Burundi</option>
+                    <option value="Cabo Verde" {% if customer.country=='Cabo Verde' %}selected{% endif %}>Cabo Verde</option>
+                    <option value="Cambodia" {% if customer.country=='Cambodia' %}selected{% endif %}>Cambodia</option>
+                    <option value="Cameroon" {% if customer.country=='Cameroon' %}selected{% endif %}>Cameroon</option>
+                    <option value="Canada" {% if customer.country=='Canada' %}selected{% endif %}>Canada</option>
+                    <option value="Central African Republic" {% if customer.country=='Central African Republic' %}selected{% endif %}>Central African Republic</option>
+                    <option value="Chad" {% if customer.country=='Chad' %}selected{% endif %}>Chad</option>
+                    <option value="Chile" {% if customer.country=='Chile' %}selected{% endif %}>Chile</option>
+                    <option value="China" {% if customer.country=='China' %}selected{% endif %}>China</option>
+                    <option value="Colombia" {% if customer.country=='Colombia' %}selected{% endif %}>Colombia</option>
+                    <option value="Comoros" {% if customer.country=='Comoros' %}selected{% endif %}>Comoros</option>
+                    <option value="Congo (Congo-Brazzaville)" {% if customer.country=='Congo (Congo-Brazzaville)' %}selected{% endif %}>Congo (Congo-Brazzaville)</option>
+                    <option value="Costa Rica" {% if customer.country=='Costa Rica' %}selected{% endif %}>Costa Rica</option>
+                    <option value="Croatia" {% if customer.country=='Croatia' %}selected{% endif %}>Croatia</option>
+                    <option value="Cuba" {% if customer.country=='Cuba' %}selected{% endif %}>Cuba</option>
+                    <option value="Cyprus" {% if customer.country=='Cyprus' %}selected{% endif %}>Cyprus</option>
+                    <option value="Czechia (Czech Republic)" {% if customer.country=='Czechia (Czech Republic)' %}selected{% endif %}>Czechia (Czech Republic)</option>
+                    <option value="Denmark" {% if customer.country=='Denmark' %}selected{% endif %}>Denmark</option>
+                    <option value="Djibouti" {% if customer.country=='Djibouti' %}selected{% endif %}>Djibouti</option>
+                    <option value="Dominica" {% if customer.country=='Dominica' %}selected{% endif %}>Dominica</option>
+                    <option value="Dominican Republic" {% if customer.country=='Dominican Republic' %}selected{% endif %}>Dominican Republic</option>
+                    <option value="Ecuador" {% if customer.country=='Ecuador' %}selected{% endif %}>Ecuador</option>
+                    <option value="Egypt" {% if customer.country=='Egypt' %}selected{% endif %}>Egypt</option>
+                    <option value="El Salvador" {% if customer.country=='El Salvador' %}selected{% endif %}>El Salvador</option>
+                    <option value="Equatorial Guinea" {% if customer.country=='Equatorial Guinea' %}selected{% endif %}>Equatorial Guinea</option>
+                    <option value="Eritrea" {% if customer.country=='Eritrea' %}selected{% endif %}>Eritrea</option>
+                    <option value="Estonia" {% if customer.country=='Estonia' %}selected{% endif %}>Estonia</option>
+                    <option value="Eswatini" {% if customer.country=='Eswatini' %}selected{% endif %}>Eswatini</option>
+                    <option value="Ethiopia" {% if customer.country=='Ethiopia' %}selected{% endif %}>Ethiopia</option>
+                    <option value="Fiji" {% if customer.country=='Fiji' %}selected{% endif %}>Fiji</option>
+                    <option value="Finland" {% if customer.country=='Finland' %}selected{% endif %}>Finland</option>
+                    <option value="France" {% if customer.country=='France' %}selected{% endif %}>France</option>
+                    <option value="Gabon" {% if customer.country=='Gabon' %}selected{% endif %}>Gabon</option>
+                    <option value="Gambia" {% if customer.country=='Gambia' %}selected{% endif %}>Gambia</option>
+                    <option value="Georgia" {% if customer.country=='Georgia' %}selected{% endif %}>Georgia</option>
+                    <option value="Germany" {% if customer.country=='Germany' %}selected{% endif %}>Germany</option>
+                    <option value="Ghana" {% if customer.country=='Ghana' %}selected{% endif %}>Ghana</option>
+                    <option value="Greece" {% if customer.country=='Greece' %}selected{% endif %}>Greece</option>
+                    <option value="Grenada" {% if customer.country=='Grenada' %}selected{% endif %}>Grenada</option>
+                    <option value="Guatemala" {% if customer.country=='Guatemala' %}selected{% endif %}>Guatemala</option>
+                    <option value="Guinea" {% if customer.country=='Guinea' %}selected{% endif %}>Guinea</option>
+                    <option value="Guinea-Bissau" {% if customer.country=='Guinea-Bissau' %}selected{% endif %}>Guinea-Bissau</option>
+                    <option value="Guyana" {% if customer.country=='Guyana' %}selected{% endif %}>Guyana</option>
+                    <option value="Haiti" {% if customer.country=='Haiti' %}selected{% endif %}>Haiti</option>
+                    <option value="Honduras" {% if customer.country=='Honduras' %}selected{% endif %}>Honduras</option>
+                    <option value="Hungary" {% if customer.country=='Hungary' %}selected{% endif %}>Hungary</option>
+                    <option value="Iceland" {% if customer.country=='Iceland' %}selected{% endif %}>Iceland</option>
+                    <option value="Indonesia" {% if customer.country=='Indonesia' %}selected{% endif %}>Indonesia</option>
+                    <option value="Iran" {% if customer.country=='Iran' %}selected{% endif %}>Iran</option>
+                    <option value="Iraq" {% if customer.country=='Iraq' %}selected{% endif %}>Iraq</option>
+                    <option value="Ireland" {% if customer.country=='Ireland' %}selected{% endif %}>Ireland</option>
+                    <option value="Israel" {% if customer.country=='Israel' %}selected{% endif %}>Israel</option>
+                    <option value="Italy" {% if customer.country=='Italy' %}selected{% endif %}>Italy</option>
+                    <option value="Jamaica" {% if customer.country=='Jamaica' %}selected{% endif %}>Jamaica</option>
+                    <option value="Japan" {% if customer.country=='Japan' %}selected{% endif %}>Japan</option>
+                    <option value="Jordan" {% if customer.country=='Jordan' %}selected{% endif %}>Jordan</option>
+                    <option value="Kazakhstan" {% if customer.country=='Kazakhstan' %}selected{% endif %}>Kazakhstan</option>
+                    <option value="Kenya" {% if customer.country=='Kenya' %}selected{% endif %}>Kenya</option>
+                    <option value="Kiribati" {% if customer.country=='Kiribati' %}selected{% endif %}>Kiribati</option>
+                    <option value="Kuwait" {% if customer.country=='Kuwait' %}selected{% endif %}>Kuwait</option>
+                    <option value="Kyrgyzstan" {% if customer.country=='Kyrgyzstan' %}selected{% endif %}>Kyrgyzstan</option>
+                    <option value="Laos" {% if customer.country=='Laos' %}selected{% endif %}>Laos</option>
+                    <option value="Latvia" {% if customer.country=='Latvia' %}selected{% endif %}>Latvia</option>
+                    <option value="Lebanon" {% if customer.country=='Lebanon' %}selected{% endif %}>Lebanon</option>
+                    <option value="Lesotho" {% if customer.country=='Lesotho' %}selected{% endif %}>Lesotho</option>
+                    <option value="Liberia" {% if customer.country=='Liberia' %}selected{% endif %}>Liberia</option>
+                    <option value="Libya" {% if customer.country=='Libya' %}selected{% endif %}>Libya</option>
+                    <option value="Liechtenstein" {% if customer.country=='Liechtenstein' %}selected{% endif %}>Liechtenstein</option>
+                    <option value="Lithuania" {% if customer.country=='Lithuania' %}selected{% endif %}>Lithuania</option>
+                    <option value="Luxembourg" {% if customer.country=='Luxembourg' %}selected{% endif %}>Luxembourg</option>
+                    <option value="Madagascar" {% if customer.country=='Madagascar' %}selected{% endif %}>Madagascar</option>
+                    <option value="Malawi" {% if customer.country=='Malawi' %}selected{% endif %}>Malawi</option>
+                    <option value="Malaysia" {% if customer.country=='Malaysia' %}selected{% endif %}>Malaysia</option>
+                    <option value="Maldives" {% if customer.country=='Maldives' %}selected{% endif %}>Maldives</option>
+                    <option value="Mali" {% if customer.country=='Mali' %}selected{% endif %}>Mali</option>
+                    <option value="Malta" {% if customer.country=='Malta' %}selected{% endif %}>Malta</option>
+                    <option value="Marshall Islands" {% if customer.country=='Marshall Islands' %}selected{% endif %}>Marshall Islands</option>
+                    <option value="Mauritania" {% if customer.country=='Mauritania' %}selected{% endif %}>Mauritania</option>
+                    <option value="Mauritius" {% if customer.country=='Mauritius' %}selected{% endif %}>Mauritius</option>
+                    <option value="Mexico" {% if customer.country=='Mexico' %}selected{% endif %}>Mexico</option>
+                    <option value="Micronesia" {% if customer.country=='Micronesia' %}selected{% endif %}>Micronesia</option>
+                    <option value="Moldova" {% if customer.country=='Moldova' %}selected{% endif %}>Moldova</option>
+                    <option value="Monaco" {% if customer.country=='Monaco' %}selected{% endif %}>Monaco</option>
+                    <option value="Mongolia" {% if customer.country=='Mongolia' %}selected{% endif %}>Mongolia</option>
+                    <option value="Montenegro" {% if customer.country=='Montenegro' %}selected{% endif %}>Montenegro</option>
+                    <option value="Morocco" {% if customer.country=='Morocco' %}selected{% endif %}>Morocco</option>
+                    <option value="Mozambique" {% if customer.country=='Mozambique' %}selected{% endif %}>Mozambique</option>
+                    <option value="Myanmar" {% if customer.country=='Myanmar' %}selected{% endif %}>Myanmar</option>
+                    <option value="Namibia" {% if customer.country=='Namibia' %}selected{% endif %}>Namibia</option>
+                    <option value="Nauru" {% if customer.country=='Nauru' %}selected{% endif %}>Nauru</option>
+                    <option value="Nepal" {% if customer.country=='Nepal' %}selected{% endif %}>Nepal</option>
+                    <option value="Netherlands" {% if customer.country=='Netherlands' %}selected{% endif %}>Netherlands</option>
+                    <option value="New Zealand" {% if customer.country=='New Zealand' %}selected{% endif %}>New Zealand</option>
+                    <option value="Nicaragua" {% if customer.country=='Nicaragua' %}selected{% endif %}>Nicaragua</option>
+                    <option value="Niger" {% if customer.country=='Niger' %}selected{% endif %}>Niger</option>
+                    <option value="Nigeria" {% if customer.country=='Nigeria' %}selected{% endif %}>Nigeria</option>
+                    <option value="North Korea" {% if customer.country=='North Korea' %}selected{% endif %}>North Korea</option>
+                    <option value="North Macedonia" {% if customer.country=='North Macedonia' %}selected{% endif %}>North Macedonia</option>
+                    <option value="Norway" {% if customer.country=='Norway' %}selected{% endif %}>Norway</option>
+                    <option value="Oman" {% if customer.country=='Oman' %}selected{% endif %}>Oman</option>
+                    <option value="Pakistan" {% if customer.country=='Pakistan' %}selected{% endif %}>Pakistan</option>
+                    <option value="Palau" {% if customer.country=='Palau' %}selected{% endif %}>Palau</option>
+                    <option value="Palestine" {% if customer.country=='Palestine' %}selected{% endif %}>Palestine</option>
+                    <option value="Panama" {% if customer.country=='Panama' %}selected{% endif %}>Panama</option>
+                    <option value="Papua New Guinea" {% if customer.country=='Papua New Guinea' %}selected{% endif %}>Papua New Guinea</option>
+                    <option value="Paraguay" {% if customer.country=='Paraguay' %}selected{% endif %}>Paraguay</option>
+                    <option value="Peru" {% if customer.country=='Peru' %}selected{% endif %}>Peru</option>
+                    <option value="Philippines" {% if customer.country=='Philippines' %}selected{% endif %}>Philippines</option>
+                    <option value="Poland" {% if customer.country=='Poland' %}selected{% endif %}>Poland</option>
+                    <option value="Portugal" {% if customer.country=='Portugal' %}selected{% endif %}>Portugal</option>
+                    <option value="Qatar" {% if customer.country=='Qatar' %}selected{% endif %}>Qatar</option>
+                    <option value="Romania" {% if customer.country=='Romania' %}selected{% endif %}>Romania</option>
+                    <option value="Russia" {% if customer.country=='Russia' %}selected{% endif %}>Russia</option>
+                    <option value="Rwanda" {% if customer.country=='Rwanda' %}selected{% endif %}>Rwanda</option>
+                    <option value="Saint Kitts and Nevis" {% if customer.country=='Saint Kitts and Nevis' %}selected{% endif %}>Saint Kitts and Nevis</option>
+                    <option value="Saint Lucia" {% if customer.country=='Saint Lucia' %}selected{% endif %}>Saint Lucia</option>
+                    <option value="Saint Vincent and the Grenadines" {% if customer.country=='Saint Vincent and the Grenadines' %}selected{% endif %}>Saint Vincent and the Grenadines</option>
+                    <option value="Samoa" {% if customer.country=='Samoa' %}selected{% endif %}>Samoa</option>
+                    <option value="San Marino" {% if customer.country=='San Marino' %}selected{% endif %}>San Marino</option>
+                    <option value="Sao Tome and Principe" {% if customer.country=='Sao Tome and Principe' %}selected{% endif %}>Sao Tome and Principe</option>
+                    <option value="Saudi Arabia" {% if customer.country=='Saudi Arabia' %}selected{% endif %}>Saudi Arabia</option>
+                    <option value="Senegal" {% if customer.country=='Senegal' %}selected{% endif %}>Senegal</option>
+                    <option value="Serbia" {% if customer.country=='Serbia' %}selected{% endif %}>Serbia</option>
+                    <option value="Seychelles" {% if customer.country=='Seychelles' %}selected{% endif %}>Seychelles</option>
+                    <option value="Sierra Leone" {% if customer.country=='Sierra Leone' %}selected{% endif %}>Sierra Leone</option>
+                    <option value="Singapore" {% if customer.country=='Singapore' %}selected{% endif %}>Singapore</option>
+                    <option value="Slovakia" {% if customer.country=='Slovakia' %}selected{% endif %}>Slovakia</option>
+                    <option value="Slovenia" {% if customer.country=='Slovenia' %}selected{% endif %}>Slovenia</option>
+                    <option value="Solomon Islands" {% if customer.country=='Solomon Islands' %}selected{% endif %}>Solomon Islands</option>
+                    <option value="Somalia" {% if customer.country=='Somalia' %}selected{% endif %}>Somalia</option>
+                    <option value="South Africa" {% if customer.country=='South Africa' %}selected{% endif %}>South Africa</option>
+                    <option value="South Korea" {% if customer.country=='South Korea' %}selected{% endif %}>South Korea</option>
+                    <option value="South Sudan" {% if customer.country=='South Sudan' %}selected{% endif %}>South Sudan</option>
+                    <option value="Spain" {% if customer.country=='Spain' %}selected{% endif %}>Spain</option>
+                    <option value="Sri Lanka" {% if customer.country=='Sri Lanka' %}selected{% endif %}>Sri Lanka</option>
+                    <option value="Sudan" {% if customer.country=='Sudan' %}selected{% endif %}>Sudan</option>
+                    <option value="Suriname" {% if customer.country=='Suriname' %}selected{% endif %}>Suriname</option>
+                    <option value="Sweden" {% if customer.country=='Sweden' %}selected{% endif %}>Sweden</option>
+                    <option value="Switzerland" {% if customer.country=='Switzerland' %}selected{% endif %}>Switzerland</option>
+                    <option value="Syria" {% if customer.country=='Syria' %}selected{% endif %}>Syria</option>
+                    <option value="Taiwan" {% if customer.country=='Taiwan' %}selected{% endif %}>Taiwan</option>
+                    <option value="Tajikistan" {% if customer.country=='Tajikistan' %}selected{% endif %}>Tajikistan</option>
+                    <option value="Tanzania" {% if customer.country=='Tanzania' %}selected{% endif %}>Tanzania</option>
+                    <option value="Thailand" {% if customer.country=='Thailand' %}selected{% endif %}>Thailand</option>
+                    <option value="Timor-Leste" {% if customer.country=='Timor-Leste' %}selected{% endif %}>Timor-Leste</option>
+                    <option value="Togo" {% if customer.country=='Togo' %}selected{% endif %}>Togo</option>
+                    <option value="Tonga" {% if customer.country=='Tonga' %}selected{% endif %}>Tonga</option>
+                    <option value="Trinidad and Tobago" {% if customer.country=='Trinidad and Tobago' %}selected{% endif %}>Trinidad and Tobago</option>
+                    <option value="Tunisia" {% if customer.country=='Tunisia' %}selected{% endif %}>Tunisia</option>
+                    <option value="Turkey" {% if customer.country=='Turkey' %}selected{% endif %}>Turkey</option>
+                    <option value="Turkmenistan" {% if customer.country=='Turkmenistan' %}selected{% endif %}>Turkmenistan</option>
+                    <option value="Tuvalu" {% if customer.country=='Tuvalu' %}selected{% endif %}>Tuvalu</option>
+                    <option value="Uganda" {% if customer.country=='Uganda' %}selected{% endif %}>Uganda</option>
+                    <option value="Ukraine" {% if customer.country=='Ukraine' %}selected{% endif %}>Ukraine</option>
+                    <option value="United Arab Emirates" {% if customer.country=='United Arab Emirates' %}selected{% endif %}>United Arab Emirates</option>
+                    <option value="United Kingdom" {% if customer.country=='United Kingdom' %}selected{% endif %}>United Kingdom</option>
+                    <option value="United States" {% if customer.country=='United States' %}selected{% endif %}>United States</option>
+                    <option value="Uruguay" {% if customer.country=='Uruguay' %}selected{% endif %}>Uruguay</option>
+                    <option value="Uzbekistan" {% if customer.country=='Uzbekistan' %}selected{% endif %}>Uzbekistan</option>
+                    <option value="Vanuatu" {% if customer.country=='Vanuatu' %}selected{% endif %}>Vanuatu</option>
+                    <option value="Vatican City" {% if customer.country=='Vatican City' %}selected{% endif %}>Vatican City</option>
+                    <option value="Venezuela" {% if customer.country=='Venezuela' %}selected{% endif %}>Venezuela</option>
+                    <option value="Vietnam" {% if customer.country=='Vietnam' %}selected{% endif %}>Vietnam</option>
+                    <option value="Yemen" {% if customer.country=='Yemen' %}selected{% endif %}>Yemen</option>
+                    <option value="Zambia" {% if customer.country=='Zambia' %}selected{% endif %}>Zambia</option>
+                    <option value="Zimbabwe" {% if customer.country=='Zimbabwe' %}selected{% endif %}>Zimbabwe</option>
+                    <option value="Other" {% if customer.country=='Other' %}selected{% endif %}>Other</option>
+                </select>
+
+                <div id="stateDiv" style="display:none;">
+                    <label>State</label>
+                    <select name="state" id="state">
+                        <option value="{{ customer.state }}" selected>{{ customer.state|default("Select State") }}</option>
+                        <option value="">Select State</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                        <option value="Assam">Assam</option>
+                        <option value="Bihar">Bihar</option>
+                        <option value="Chhattisgarh">Chhattisgarh</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Himachal Pradesh">Himachal Pradesh</option>
+                        <option value="Jharkhand">Jharkhand</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Manipur">Manipur</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Mizoram">Mizoram</option>
+                        <option value="Nagaland">Nagaland</option>
+                        <option value="Odisha">Odisha</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Sikkim">Sikkim</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Tripura">Tripura</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Uttarakhand">Uttarakhand</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                        <option value="Chandigarh">Chandigarh</option>
+                        <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                        <option value="Delhi">Delhi (NCT)</option>
+                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                        <option value="Ladakh">Ladakh</option>
+                        <option value="Lakshadweep">Lakshadweep</option>
+                        <option value="Puducherry">Puducherry</option>
+                    </select>
+                </div>
+
+                <label>Address</label>
+                <input type="text" name="address" value="{{ customer.address }}">
+                
+                <label>Connected Through</label>
+                <select name="connected_through">
+                    <option value="" disabled>--Select--</option>
+                    <option value="YouTube" {% if customer.connected_through=='YouTube' %}selected{% endif %}>YouTube</option>
+                    <option value="IndiaMart" {% if customer.connected_through=='IndiaMart' %}selected{% endif %}>IndiaMart</option>
+                    <option value="Reference" {% if customer.connected_through=='Reference' %}selected{% endif %}>Reference</option>
+                    <option value="Exhibition" {% if customer.connected_through=='Exhibition' %}selected{% endif %}>Exhibition</option>
+                    <option value="Other" {% if customer.connected_through=='Other' %}selected{% endif %}>Other</option>
+                </select>
+                <label>Client Response</label>
+                <textarea name="client_response">{{ customer.client_response }}</textarea>
+                <label>Created At</label>
+                <input type="date" name="created_at" id="created_at" value="{{ customer.created_at }}" required>
+            </div>
+            <div class="sidebar">
+                <h3>Important Inputs</h3>
+                <table class="important-table">
+                    <tr>
+                        <th>Phase</th>
+                        <td>
+                            <select id="phase" name="phase" onchange="onPhaseChange()">
+                                <option value="" disabled>Select Phase</option>
+                                <option value="Phase 2" {% if customer.phase=='Phase 2' %}selected{% endif %}>Phase 2</option>
+                                <option value="Factory Visit" {% if customer.phase=='Factory Visit' %}selected{% endif %}>Factory Visit</option>
+                                <option value="Factory Visit Followup" {% if customer.phase=='Factory Visit Followup' %}selected{% endif %}>Factory Visit Followup</option>
+                                <option value="Deal Done" {% if customer.phase=='Deal Done' %}selected{% endif %}>Deal Done</option>
+                                <option value="Deleted" {% if customer.phase=='Deleted' %}selected{% endif %}>Deleted</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr class="deal-done-row">
+                        <th>Product Purchase</th>
+                        <td>
+                            <input type="text" name="product_purchase" id="product_purchase" maxlength="255"
+                                value="{% if customer.deal_done_record %}{{ customer.deal_done_record.product_purchase }}{% endif %}"
+                                placeholder="Enter product">
+                        </td>
+                    </tr>
+                    <tr class="deal-done-row">
+                        <th>Deal Done Date</th>
+                        <td>
+                            <input type="date" name="deal_done_date" id="deal_done_date"
+                                value="{% if customer.deal_done_record and customer.deal_done_record.deal_done_date %}{{ customer.deal_done_record.deal_done_date.strftime('%Y-%m-%d') }}{% endif %}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Number of Calls</th>
+                        <td>
+                            <select id="num_calls" name="num_calls" onchange="onNumCallsChange()">
+                                <option value="0" {% if customer.num_calls==0 %}selected{% endif %}>0</option>
+                                <option value="1" {% if customer.num_calls==1 %}selected{% endif %}>1</option>
+                                <option value="2" {% if customer.num_calls==2 %}selected{% endif %}>2</option>
+                                <option value="3" {% if customer.num_calls==3 %}selected{% endif %}>3</option>
+                            </select>
+                            <div id="callsWarning" class="warning-message">
+                                ⚠️ Warning: 3 calls will move customer to "Deleted" phase!
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Follow-up Date</th>
+                        <td>
+                            <input type="date" id="followup_date" name="followup" value="{{ customer.followup }}">
+                        </td>
+                    </tr>
+                        
+                </table>
+                <button type="submit">Save Changes</button>
+            </div>
+        </div>
+    </form>
+</div>
+</body>
+</html>
